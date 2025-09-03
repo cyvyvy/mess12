@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التوقعات الرياضية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap');
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 100%;
+            width: 100%;
+            margin: 0 auto;
+            background: linear-gradient(145deg, rgba(44, 42, 74, 0.95), rgba(26, 26, 46, 0.95));
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .header {
+            background: linear-gradient(90deg, #d4af37, #8e44ad, #e67e22);
+            padding: 20px;
+            text-align: center;
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .content {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 120px);
+            overflow-y: auto;
+        }
+
+        .team-section {
+            flex: 1;
+            padding: 30px;
+            border-bottom: 2px solid rgba(212, 175, 55, 0.2);
+            position: relative;
+            background: rgba(46, 44, 79, 0.5);
+            margin-bottom: 20px;
+        }
+
+        .team-section h2 {
+            color: #d4af37;
+            font-size: 2rem;
+            margin-bottom: 20px;
+            text-align: center;
+            text-shadow: 0 0 8px #d4af37;
+        }
+
+        .input-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 20px;
+        }
+
+        .input-group {
+            flex: 1;
+        }
+
+        label {
+            display: block;
+            color: #b8a0c8;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            border-radius: 10px;
+            background: rgba(46, 44, 79, 0.8);
+            color: #f0e6d2;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            border-color: #d4af37;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
+            outline: none;
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(26, 26, 46, 0.8);
+            border-top: 2px solid rgba(212, 175, 55, 0.2);
+        }
+
+        button {
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #d4af37, #e67e22);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(212, 175, 55, 0.5);
+        }
+
+        .results-section {
+            display: none;
+            padding: 30px;
+            background: rgba(46, 44, 79, 0.7);
+            margin-top: 20px;
+            border-radius: 10px;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .results-table th, .results-table td {
+            padding: 15px;
+            text-align: right;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .results-table th {
+            background: rgba(142, 68, 173, 0.8);
+            color: white;
+            font-weight: 700;
+        }
+
+        .results-table td {
+            background: rgba(255, 255, 255, 0.1);
+            color: #f0e6d2;
+        }
+
+        .results-table tr:hover td {
+            background: rgba(212, 175, 55, 0.2);
+        }
+
+        .error {
+            color: #e74c3c;
+            text-align: center;
+            margin-top: 20px;
+            font-weight: 700;
+        }
+
+        @media (min-width: 768px) {
+            .input-row {
+                flex-direction: row;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            لوحة التوقعات الرياضية ⚽
+        </div>
+        <div class="content">
+            <form id="prediction-form">
+                <div class="team-section">
+                    <h2>الفريق المستضيف</h2>
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="team1">اسم الفريق</label>
+                            <input type="text" id="team1" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="matches1">عدد المباريات</label>
+                            <input type="number" id="matches1" min="1" required>
+                        </div>
+                    </div>
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="goalsFor1">الأهداف المسجلة</label>
+                            <input type="number" id="goalsFor1" min="0" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="goalsAgainst1">الأهداف المستقبلة</label>
+                            <input type="number" id="goalsAgainst1" min="0" required>
+                        </div>
+                    </div>
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="firstGoalFor1">دقيقة أول هدف مسجل</label>
+                            <input type="number" id="firstGoalFor1" min="0" max="90" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="firstGoalAgainst1">دقيقة أول هدف مستقبل</label>
+                            <input type="number" id="firstGoalAgainst1" min="0" max="90" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="team-section">
+                    <h2>الفريق الضيف</h2>
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="team2">اسم الفريق</label>
+                            <input type="text" id="team2" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="matches2">عدد المباريات</label>
+                            <input type="number" id="matches2" min="1" required>
+                        </div>
+                    </div>
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="goalsFor2">الأهداف المسجلة</label>
+                            <input type="number" id="goalsFor2" min="0" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="goalsAgainst2">الأهداف المستقبلة</label>
+                            <input type="number" id="goalsAgainst2" min="0" required>
+                        </div>
+                    </div>
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="firstGoalFor2">دقيقة أول هدف مسجل</label>
+                            <input type="number" id="firstGoalFor2" min="0" max="90" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="firstGoalAgainst2">دقيقة أول هدف مستقبل</label>
+                            <input type="number" id="firstGoalAgainst2" min="0" max="90" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button type="submit">احصل على التوقع</button>
+                </div>
+                <div class="error" id="error-msg"></div>
+            </form>
+
+            <div id="results-section" class="results-section">
+                <h3 style="color: #d4af37; text-align: center; margin-bottom: 20px;">نتيجة التوقع</h3>
+                <table class="results-table">
+                    <thead>
+                        <tr>
+                            <th>المجال</th>
+                            <th>القيمة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="results-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const predictions = {
+            1: "مقابلة بدون أهداف كثيرة",
+            2: "فوز الفريق 2 في المباراة",
+            3: "فوز الفريق 1 في النهاية",
+            4: "تعادل في الشوط الأول",
+            5: "أكثر من 2.5 هدف",
+            6: "احتمال كبير فوز الفريق 1",
+            7: "تعادل في النهاية",
+            8: "أقل من 1.5 هدف",
+            9: "أكثر من 1.5 هدف",
+            10: "تعادل أو أكثر أهداف",
+            11: "فوز الفريق 1 أو أقل أهداف",
+            12: "أكثر من 4 أهداف",
+            13: "فوز الفريق 2 أو أكثر أهداف",
+            14: "فوز الفريق 2 أو أقل أهداف",
+            15: "أقل من 3.5 هدف",
+            16: "احتمال كبير فوز الفريق 2",
+            17: "تعادل أو أقل أهداف",
+            18: "فوز بهدف واحد (فارق هدف)",
+            19: "فوز الفريق 1 في الشوط الأول",
+            20: "أهداف كثيرة فالمباراة",
+            21: "تعادل بالمباراة",
+            22: "فوز الفريق 2 في النهاية",
+            23: "يسجل الطرفان",
+            24: "بين 2 و3 أهداف",
+            25: "فوز الفريق 1 أو أكثر أهداف",
+            26: "الفريق 1 أو تعادل",
+            27: "4 أهداف أو أكثر",
+            28: "أي نتيجة (مفتوح)",
+            29: "أقل من 2.5 هدف",
+            30: "الفريق 1 أو الفريق 2 (ما كاينش تعادل)",
+            31: "فوز الفريق 2 في الشوط الأول",
+            32: "تعادل أو فوز الفريق 2",
+            33: "فوز الفريق 1 أو أكثر من 0.5 هدف",
+            34: "يسجل الطرفان وأكثر من 3 أهداف",
+            35: "ما يسجلوش بجوج (فريق واحد فقط يسجل)",
+            36: "أكثر من 5 أهداف",
+            37: "أقل من 0.5 هدف (مقابلة بلا أهداف)",
+            38: "بين 1 و3 أهداف",
+            39: "الشوط الأول فيه جوج أهداف أو أكثر",
+            40: "نهاية المقابلة بلا أهداف",
+            41: "فوز بهدف 1-0 (فارق هدف)",
+            42: "أي فريق يفوز، بلا تعادل",
+            43: "أكثر من 1.5 هدف فالشوط الأول",
+            44: "أقل من 1.5 هدف فالشوط الأول",
+            45: "أكثر من 6 أهداف",
+            46: "الشوط الأول بلا أهداف",
+            47: "الشوط الأول فيه هدف واحد أو أكثر",
+            48: "الفريق 1 يسجل على الأقل هدف فالشوط الأول",
+            49: "الفريق 2 يسجل على الأقل هدف فالنهاية",
+            50: "يسجل الطرفان فالشوط الأول",
+            51: "يسجل الطرفان فالشوط الثاني",
+            52: "طرف واحد فقط يسجل فالشوط الأول",
+            53: "طرف واحد فقط يسجل فالشوط الثاني",
+            54: "أقل من 4.5 هدف",
+            55: "الفريق 1 يسجل على الأقل هدف فالنهاية",
+            56: "تعادل ويسجلو بجوج",
+            57: "الفريق 1 أو تعادل وأقل من 3.5 هدف",
+        };
+
+        const form = document.getElementById('prediction-form');
+        const errorMsg = document.getElementById('error-msg');
+        const resultsSection = document.getElementById('results-section');
+        const resultsBody = document.getElementById('results-body');
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            errorMsg.textContent = '';
+
+            const team1 = form.team1.value.trim();
+            const team2 = form.team2.value.trim();
+            const matches1 = parseInt(form.matches1.value);
+            const goalsFor1 = parseInt(form.goalsFor1.value);
+            const goalsAgainst1 = parseInt(form.goalsAgainst1.value);
+            const firstGoalFor1 = parseInt(form.firstGoalFor1.value);
+            const firstGoalAgainst1 = parseInt(form.firstGoalAgainst1.value);
+            const matches2 = parseInt(form.matches2.value);
+            const goalsFor2 = parseInt(form.goalsFor2.value);
+            const goalsAgainst2 = parseInt(form.goalsAgainst2.value);
+            const firstGoalFor2 = parseInt(form.firstGoalFor2.value);
+            const firstGoalAgainst2 = parseInt(form.firstGoalAgainst2.value);
+
+            if (!team1 || !team2) {
+                errorMsg.textContent = 'الرجاء إدخال أسماء الفريقين';
+                return;
+            }
+            if (matches1 <= 0 || matches2 <= 0) {
+                errorMsg.textContent = 'عدد المباريات يجب أن يكون أكبر من صفر';
+                return;
+            }
+            if ([goalsFor1, goalsAgainst1, goalsFor2, goalsAgainst2, firstGoalFor1, firstGoalAgainst1, firstGoalFor2, firstGoalAgainst2].some(v => isNaN(v) || v < 0)) {
+                errorMsg.textContent = 'الرجاء إدخال أرقام صحيحة وغير سالبة';
+                return;
+            }
+
+            const avgFor1 = goalsFor1 / matches1;
+            const avgAgainst1 = goalsAgainst1 / matches1;
+            const avgFor2 = goalsFor2 / matches2;
+            const avgAgainst2 = goalsAgainst2 / matches2;
+            const timingFactor = (firstGoalFor1 + firstGoalAgainst1 + firstGoalFor2 + firstGoalAgainst2) / 100;
+            const score = avgFor1 + avgAgainst1 + avgFor2 + avgAgainst2 + timingFactor;
+            const choice = (Math.floor(score * 1000) % 57) + 1;
+            const predictionText = predictions[choice];
+
+            resultsBody.innerHTML = `
+                <tr><td>الفريق المستضيف</td><td>${team1}</td></tr>
+                <tr><td>الفريق الضيف</td><td>${team2}</td></tr>
+                <tr><td>الكود المختار</td><td>${choice}</td></tr>
+                <tr><td>التوقع</td><td>${predictionText}</td></tr>
+                <tr><td>توقيت أول أهداف الفريق المستضيف</td><td>${firstGoalFor1}' يسجل | ${firstGoalAgainst1}' يستقبل</td></tr>
+                <tr><td>توقيت أول أهداف الفريق الضيف</td><td>${firstGoalFor2}' يسجل | ${firstGoalAgainst2}' يستقبل</td></tr>
+                <tr><td>التاريخ والوقت</td><td>${new Date().toLocaleString('ar')}</td></tr>
+            `;
+
+            resultsSection.style.display = 'block';
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>
+</content>
+</create_file>
